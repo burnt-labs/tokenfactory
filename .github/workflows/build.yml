@@ -1,54 +1,63 @@
-name: Build appd
+# Go has no entry flow in burnt-labs/github-workflows (required-quality.yml
+# installs node or rust only), so this library's gates stay here, on Ubicloud
+# like xion's. Revisit when the shared quality flow gains a Go toolchain.
+name: Build
 
 on:
   push:
     branches:
-      - main
+      - "xion/**"
   pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # A library build: every package for linux/amd64, the platform xion's
+  # binaries are built on. There is no darwin leg. Cross-compiling turns cgo
+  # off, which swaps in wasmd's keeper_no_cgo.go, and that stub does not build
+  # on this line; xion builds its own darwin binaries on macOS runners.
   build:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        arch: [amd64]
-        targetos: [darwin, linux]
-
-    name: build ${{ matrix.arch }} for ${{ matrix.targetos }}
-
+    name: build and vet
+    runs-on: ubicloud-standard-4
     steps:
       - uses: actions/checkout@v7
       - name: Setup go
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-        env:
-          GOOS: ${{ matrix.targetos }}
-          GOARCH: ${{ matrix.arch }}
-
-      - name: Compile binary
-        run: |
-          go mod download
-          make build
+      - name: Build
+        run: make build
+      - name: Vet
+        run: make vet
 
   tidy:
-    runs-on: ubuntu-latest
     name: tidy
+    runs-on: ubicloud-standard-4
     steps:
       - uses: actions/checkout@v7
       - name: Setup go
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: |
-          go mod tidy
-          CHANGES_IN_REPO=$(git status --porcelain)
-          if [[ -n "$CHANGES_IN_REPO" ]]; then
-            echo "Repository is dirty. Showing 'git status' and 'git --no-pager diff' for debugging now:"
-            git status && git --no-pager diff
-            exit 1
-          fi
+      - name: Check go.mod and go.sum
+        run: make tidy-check
+
+  govulncheck:
+    name: govulncheck
+    runs-on: ubicloud-standard-4
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # Fails only on reachable advisories absent from
+      # .github/govulncheck-allowlist.txt; the full report goes to the job
+      # summary.
+      - name: Scan for reachable vulnerabilities
+        run: make vulncheck

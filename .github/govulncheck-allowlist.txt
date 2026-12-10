@@ -1,0 +1,21 @@
+# Advisories that govulncheck reports as reachable and that we have decided not
+# to block the build on. Anything reachable and not listed here fails CI.
+#
+# This fork follows xion: its go directive and its dependency versions are kept
+# at xion's, so the scan here sees the module graph xion ships. Each entry below
+# is also on xion's allowlist for the same reason; when xion drops one, drop it
+# here too. Regenerate with `make vulncheck-report` after any dependency or
+# toolchain change, and delete what no longer appears.
+
+# --- No fix available ------------------------------------------------------
+GO-2026-5932  # golang.org/x/crypto/openpgp is unmaintained by design; the
+              # advisory flags the whole package. Reached only through package
+              # init of the Cosmos SDK's client/tx armor code (the CLI import)
+              # and an Error() method, not through any decryption path.
+
+# --- Fix needs a toolchain bump xion cannot take yet -----------------------
+# Debt, not a decision: delete when xion's go directive moves past the fix.
+GO-2026-6859  # net/http MaxBytesReader header race (HTTP/1 server crash). Fixed
+              # in go1.26.11. xion stays on go1.26.10 because go1.26.11 rejects
+              # the barretenberg archive it links; this fork follows xion's go
+              # directive.

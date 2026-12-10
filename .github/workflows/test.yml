@@ -1,26 +1,45 @@
+# Go has no entry flow in burnt-labs/github-workflows (required-quality.yml
+# installs node or rust only), so this library's gates stay here, on Ubicloud
+# like xion's. Revisit when the shared quality flow gains a Go toolchain.
 name: Unit Tests
 
 on:
   push:
     branches:
-      - main
+      - "xion/**"
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  # Keeper, msg server, genesis and wasm binding tests run against
+  # internal/testapp; the binding tests execute a real contract through
+  # wasmvm, which is what the removed interchaintest job exercised.
   tests:
-    runs-on: ubuntu-latest
+    name: unit tests
+    runs-on: ubicloud-standard-4
     steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-      - name: Set up Go
+      - uses: actions/checkout@v7
+      - name: Setup go
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - name: Unit tests
+        run: make test
 
-      - name: unit tests
-        run: |
-          make test
+  race:
+    name: unit tests (race)
+    runs-on: ubicloud-standard-4
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Unit tests with the race detector
+        run: make test-race
