@@ -15,7 +15,17 @@ GO-2026-5932  # golang.org/x/crypto/openpgp is unmaintained by design; the
 
 # --- Fix needs a toolchain bump xion cannot take yet -----------------------
 # Debt, not a decision: delete when xion's go directive moves past the fix.
+# Raising the go directive here instead would not help: xion requires this
+# module, so `go mod tidy` there would lift xion's go line to match, onto a
+# toolchain that cannot build xion yet. Tracked in ENG-2182.
 GO-2026-6859  # net/http MaxBytesReader header race (HTTP/1 server crash). Fixed
               # in go1.26.11. xion stays on go1.26.10 because go1.26.11 rejects
               # the barretenberg archive it links; this fork follows xion's go
               # directive.
+GO-2026-7049  # net/http HTTPS proxy HTTP/2 connection pooled under the target
+              # authority. Fixed in go1.26.12; blocked as above.
+GO-2026-7051  # net/http IDNA processing CPU. The golang.org/x/net/idna path is
+              # fixed by x/net v0.64.0; the standard library path needs
+              # go1.26.12, blocked as above.
+GO-2026-7052  # net/http/httputil ReverseProxy trailer forwarding CPU. Fixed in
+              # go1.26.12; blocked as above.
