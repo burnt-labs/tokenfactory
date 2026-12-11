@@ -1,6 +1,6 @@
 # Token Factory
 
-The Xion fork is a library for Cosmos SDK v0.55.0 and wasmd v0.70.4 with wasmvm v3. The standalone application, app-backed tests and simulation hooks are removed. Existing chains must already be at tokenfactory consensus version 2; the legacy params migration is no longer registered.
+The Xion fork is a library for Cosmos SDK v0.55.0 and wasmd v0.70.4 with wasmvm v3. The standalone application and simulation hooks are removed; the unit tests run against an internal test harness. Existing chains must already be at tokenfactory consensus version 2; the legacy params migration is no longer registered.
 
 [Audited](https://hashlock.com/wp-content/uploads/2024/11/Manifest-Token-Factory-Smart-Contract-Audit-Report-Revised-Report-v2.pdf) by [HashLock](https://hashlock.com/audits/manifest) (November 2024)
 
@@ -53,13 +53,15 @@ and the following queries:
 
 ## Testing
 
-Run the remaining library unit tests:
+`make check` runs what CI runs: build, vet, a `go mod tidy` check, the unit tests and govulncheck.
 
 ```bash
-go test ./...
+make check      # all gates
+make test       # unit tests only
+make test-race  # unit tests with the race detector
 ```
 
-Runtime coverage is provided by Xion's tokenfactory end-to-end tests. Application simulations are not supported by this fork.
+The keeper, msg server, genesis and wasm binding tests run against `internal/testapp`, a minimal keeper harness (auth, bank, staking, distribution, wasm and tokenfactory on an in-memory store). The binding tests execute a CosmWasm contract (`x/tokenfactory/bindings/testdata/token_reflect.wasm`) through wasmvm. Chain-level coverage is provided by Xion's tokenfactory end-to-end tests. Application simulations are not supported by this fork.
 
 ## Examples
 
