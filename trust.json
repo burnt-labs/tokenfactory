@@ -1,7 +1,9 @@
 {
   "files": {
+    "memory/INDEX.md": "97274a8ba6c916bd1fbe3837b09a390bfcc020459e7bb088981d34dea473cb09",
+    "memory/notes/xion-aligned-vulnerability-toolchain.md": "dac8441ab121e05f404a4738cd2ea35e291f0e8f64fdb7e02116b3181e67f275",
     "stats.json": "ff49b9510135f4cb6a52d7d7c5d6d698e0e514f9678f613516d5418798c02ff5"
   },
-  "sealed": "dfe4a58f0d823ea693b3fdeacf004e5cd8891f05",
+  "sealed": "a77ca24406dcc690adb95f8eee68b2ee777b682d",
   "version": 1
 }
